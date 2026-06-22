@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="R:R Win Rate Journal — Track your trading win rates for 1:1, 1:2, 1:3, 1:4, and 1:5 Risk:Reward ratios." />
+  <meta name="theme-color" content="#0a0b0f" />
+  <title>R:R Win Rate Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== Top Bar ===== -->
+  <header class="top-bar">
+    <h1><span>R:R</span> Win Rate Journal</h1>
+  </header>
+
+  <!-- ===== HOME PAGE ===== -->
+  <section id="page-home" class="page">
+    <!-- Search & Filters -->
+    <div class="search-area">
+      <div class="search-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Search by date, strategy, or notes…" />
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">R:R Ratio</span>
+        <div class="filter-group">
+          <button class="filter-chip" data-filter-rr="1:1" onclick="toggleFilter('rr','1:1')">1:1</button>
+          <button class="filter-chip" data-filter-rr="1:2" onclick="toggleFilter('rr','1:2')">1:2</button>
+          <button class="filter-chip" data-filter-rr="1:3" onclick="toggleFilter('rr','1:3')">1:3</button>
+          <button class="filter-chip" data-filter-rr="1:4" onclick="toggleFilter('rr','1:4')">1:4</button>
+          <button class="filter-chip" data-filter-rr="1:5" onclick="toggleFilter('rr','1:5')">1:5</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">Result</span>
+        <div class="filter-group">
+          <button class="filter-chip" data-filter-result="win" onclick="toggleFilter('result','win')">Win</button>
+          <button class="filter-chip" data-filter-result="loss" onclick="toggleFilter('result','loss')">Loss</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">Strategy</span>
+        <div class="filter-group" id="filter-strategies"></div>
+      </div>
+    </div>
+
+    <!-- Journal List -->
+    <div id="journal-list" class="journal-list"></div>
+  </section>
+
+  <!-- ===== ADD / EDIT PAGE ===== -->
+  <section id="page-add" class="page">
+    <h2 id="form-title" class="form-page-title">New Entry</h2>
+
+    <!-- Date -->
+    <div class="form-group">
+      <label class="form-label" for="f-date">Date</label>
+      <input type="date" id="f-date" class="form-input" />
+    </div>
+
+    <!-- Strategy -->
+    <div class="form-group">
+      <label class="form-label" for="f-strategy">Strategy</label>
+      <input type="text" id="f-strategy" class="form-input" placeholder="e.g. CRT, Liquidity Sweep, Breakout…" />
+    </div>
+
+    <!-- R:R Ratio -->
+    <div class="form-group">
+      <label class="form-label">Risk : Reward Ratio</label>
+      <div class="rr-options">
+        <div class="rr-option" data-rr="1:1" onclick="selectRR('1:1')">
+          <div class="rr-check"></div>
+          <span class="rr-label">1 : 1</span>
+        </div>
+        <div class="rr-option" data-rr="1:2" onclick="selectRR('1:2')">
+          <div class="rr-check"></div>
+          <span class="rr-label">1 : 2</span>
+        </div>
+        <div class="rr-option" data-rr="1:3" onclick="selectRR('1:3')">
+          <div class="rr-check"></div>
+          <span class="rr-label">1 : 3</span>
+        </div>
+        <div class="rr-option" data-rr="1:4" onclick="selectRR('1:4')">
+          <div class="rr-check"></div>
+          <span class="rr-label">1 : 4</span>
+        </div>
+        <div class="rr-option" data-rr="1:5" onclick="selectRR('1:5')">
+          <div class="rr-check"></div>
+          <span class="rr-label">1 : 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="form-group">
+      <label class="form-label">Result</label>
+      <div class="result-options">
+        <button type="button" class="result-btn win-btn" data-result="win" onclick="selectResult('win')">
+          <span class="result-dot"></span> WIN
+        </button>
+        <button type="button" class="result-btn loss-btn" data-result="loss" onclick="selectResult('loss')">
+          <span class="result-dot"></span> LOSS
+        </button>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="form-group">
+      <label class="form-label" for="f-notes">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(optional)</span></label>
+      <textarea id="f-notes" class="form-textarea" placeholder="Observations, mistakes, confirmations, market conditions…"></textarea>
+    </div>
+
+    <!-- Save -->
+    <button type="button" class="save-btn" onclick="saveForm()">
+      <span id="save-label">Save Journal Entry</span>
+    </button>
+  </section>
+
+  <!-- ===== STATS PAGE ===== -->
+  <section id="page-stats" class="page">
+    <div class="stats-page-header">
+      <h2>Statistics</h2>
+    </div>
+
+    <div id="overall-stats" class="overall-card"></div>
+
+    <p class="section-title">Per Risk : Reward</p>
+    <div id="stats-grid" class="stats-grid"></div>
+  </section>
+
+</div><!-- /app -->
+
+<!-- FAB -->
+<button id="fab" class="fab" onclick="navigate('add')" aria-label="Add new entry">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="navigate('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Journal
+  </button>
+  <button class="nav-btn" data-page="add" onclick="navigate('add')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Add
+  </button>
+  <button class="nav-btn" data-page="stats" onclick="navigate('stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    Stats
+  </button>
+</nav>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <h3>Delete Entry?</h3>
+    <p>This action cannot be undone. The entry will be permanently removed and statistics will update.</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm-delete" onclick="executeDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
